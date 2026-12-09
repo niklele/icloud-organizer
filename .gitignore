@@ -1,0 +1,24 @@
+# .NET build output
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Local settings and secrets
+*.local.json
+.env
+
+# Real photos never belong in the repo. Test fixtures are synthetic and generated.
+*.jpg
+*.jpeg
+*.heic
+*.png
+*.mov
+*.mp4
+*.JPG
+*.JPEG
+*.HEIC
+*.PNG
+*.MOV
+*.MP4
