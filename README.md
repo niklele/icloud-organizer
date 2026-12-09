@@ -1,8 +1,8 @@
 # iCloud Organizer
 
-A Windows desktop app for fixing the metadata of photos in an iCloud Photos library, with a focus on film scans.
+A Windows desktop app for fixing the metadata of photos before they are uploaded to iCloud Photos, with a focus on film scans.
 
-The app writes metadata into the image files themselves, so the data stays correct on every platform. It can edit the capture date and time with a time zone, the camera, the lens, the exposure settings, the location, and the film details. It edits a whole roll of film at once, and it also finds and removes duplicate photos.
+The app writes metadata into the image files themselves, so the data stays correct on every platform. It can edit the capture date and time with a time zone, the camera, the lens, the exposure settings, the location, and the film details. It edits a whole roll of film at once.
 
 Every change is backed up first, and any batch of changes can be undone.
 

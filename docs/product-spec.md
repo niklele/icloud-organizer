@@ -1,6 +1,6 @@
 # Product Spec
 
-iCloud Organizer is a Windows desktop app for fixing the metadata of photos in an iCloud Photos library. Most of these photos are film scans. The app writes the metadata into the image files themselves, so the data stays correct on every platform and in every app that reads the file.
+iCloud Organizer is a Windows desktop app for fixing the metadata of photos before they are uploaded to iCloud Photos. Most of these photos are film scans. The app writes the metadata into the image files themselves, so the data stays correct on every platform and in every app that reads the file.
 
 ## Problem
 
@@ -19,26 +19,26 @@ The only user is the owner of the library. It is a personal project with public 
 
 ### MVP
 
-- Edit film scans that are already in the iCloud Photos folder on Windows, such as `G:\iCloud Photos`.
+- Edit film scans before they are uploaded to iCloud, in a folder that the user chooses.
 - Edit one photo or a batch of selected photos.
-- Find duplicate photos and remove the extra copies.
-- Back up every file before the app changes or removes it, and undo any batch.
+- Back up every file before the app changes it, and undo any batch.
 - Run only on Windows.
 
 ### After the MVP
 
 The order below is the order of priority.
 
-1. Edit scans before they are uploaded to iCloud, in a folder that the user chooses. The app must not depend on the iCloud folder, so this workflow stays possible from the start. It is also the fallback if the sync experiment shows that iCloud does not pick up edits.
+1. Fix photos that are already in iCloud. iCloud for Windows ignores edits to existing files, so the app would save a fixed copy under a new file name in the iCloud Photos folder, and iCloud would upload it as a new photo. The user would then delete the original in the Photos app.
 2. Other photos, such as phone photos.
 3. Videos.
-4. A map for picking a precise location.
-5. A setting for the 35mm-equivalent focal length, for formats other than full frame.
-6. An installer, a Start menu entry, and full keyboard navigation.
+4. Find duplicate photos, which are files with identical image data, even when their metadata differs. Deleting a file in the iCloud Photos folder does not delete the photo from iCloud, so the app would list the extra copies for the user to delete in the Photos app. It would leave out shared albums.
+5. A map for picking a precise location.
+6. A setting for the 35mm-equivalent focal length, for formats other than full frame.
+7. An installer, a Start menu entry, and full keyboard navigation.
 
 ### Out of Scope
 
-- iCloud operations other than removing duplicates, such as moving photos to albums or managing shared albums.
+- iCloud operations, such as deleting photos, moving photos to albums, or managing shared albums.
 - macOS and other platforms.
 - Code signing, and publishing to the Microsoft Store or winget.
 
@@ -48,11 +48,12 @@ The order below is the order of priority.
 
 A typical batch is one film roll.
 
-1. The user finds the roll's photos, either by browsing the library or with a filter.
+1. The user opens the folder that holds the roll's scans, and finds the photos either by browsing or with a filter.
 2. The user selects the whole roll and sets the fields that the frames share. These are usually the camera, the film stock, the ISO, and the roll number.
 3. The user selects a subset and sets the fields that only the subset shares, such as the lens.
 4. The user steps through the frames one by one and sets the fields that are different for every frame. These are the date and time, the location, and the shutter speed and aperture when they are known.
 5. The user reviews the pending changes and applies them. The app backs up the files and then writes the metadata.
+6. The user uploads the fixed files to iCloud. One way is to copy them into the iCloud Photos folder, because iCloud for Windows uploads new files and keeps their metadata.
 
 ### Find Photos to Fix
 
@@ -63,20 +64,12 @@ The app has a filter for each of these heuristics:
 - The photo has no camera data.
 - The file date and the EXIF date disagree.
 
-The user can also pick any photo in the library without a filter.
-
-### Remove Duplicates
-
-1. The user opens a list of duplicate groups. A group is a set of files with identical image data, such as `IMG_1234.JPG` and `IMG_1234(1).JPG`. The app compares only the image data, so two copies of one scan are duplicates even when their metadata differs.
-2. For each group, the user sees the copies side by side, with their paths and metadata, and the app highlights the fields that differ. The user picks the copy to keep. The app suggests one, such as the copy with the most metadata, or the copy without a `(1)` suffix.
-3. The user reviews the batch and applies it. The app backs up each extra copy and then deletes it from the iCloud folder.
-
-Files in the `Shared` folder belong to shared albums. Removing one would change a shared album, so the app never removes a file in `Shared`. A copy in `Shared` does not count as an extra copy of a photo in `Photos`.
+The user can also pick any photo in the folder without a filter.
 
 ### Undo and Clear Backups
 
 - The app keeps a change log. Each entry records a batch, the files in the batch, and the old and new values.
-- The user can undo a batch, which restores the files from the backup. Undoing a duplicate removal puts the deleted copies back in the folder.
+- The user can undo a batch, which restores the files from the backup.
 - Backups are cleared only when the user clears them in the app. The app never clears them on its own.
 
 ## Metadata
@@ -119,13 +112,12 @@ The companion iPhone app already writes metadata in a format that works with iCl
 
 ## Data Safety
 
-- Before the app changes or removes a file, it copies the original into a backup folder under the user's AppData folder on C:.
-- The app checks that the backup copy matches the original before it writes to the original or removes it.
-- The app never removes the last copy of a photo. It checks again, just before each removal, that the copy it keeps still exists and still has the same image data.
+- The app never changes or deletes a file that is already in the iCloud Photos folder. iCloud for Windows does not upload such a change, and it can later discard the change when it frees up space. Then the file would show values that the iCloud library does not have. `docs/icloud-sync-experiment.md` has the details.
+- Before the app changes a file, it copies the original into a backup folder under the user's AppData folder on C:.
+- The app checks that the backup copy matches the original before it writes to the original.
 - The app writes each file safely, so a crash or a full disk never leaves a half-written photo.
 - The change log and the backups stay until the user clears them in the app.
 - The app warns the user before a batch if the disk does not have enough free space for the backups.
-- Files in the iCloud folder may be online-only, so reading one makes iCloud download it. The app must handle a file that is still downloading, or that iCloud changes while the app works on it.
 
 ## Quality Requirements
 
@@ -148,26 +140,10 @@ The app uses .NET 10. The core library targets plain `net10.0`, so its tests run
 
 - The license is MIT.
 - `CONTRIBUTING.md` says that this is a personal project and that contributions are not wanted yet.
-- The repo holds no personal data. That means no real photos, no locations, no hard-coded user paths, and no keys or secrets. Paths such as the library folder come from settings, and the docs use placeholders.
+- The repo holds no personal data. That means no real photos, no locations, no hard-coded user paths, and no keys or secrets. Paths such as the photo folder come from settings, and the docs use placeholders.
 - The place search uses a service that needs no secret key in the repo, or it reads the key from local settings.
 
 ## Open Questions
-
-### iCloud Sync Experiment
-
-It is not known whether iCloud for Windows uploads edits to a file that is already in iCloud. It might ignore the edit, or it might upload the edited file as a new photo. Even when the edit uploads, the Photos app may keep showing the old values. Users in the Apple Support Community report that Photos copies a file's EXIF data into its library at import and does not read the file's EXIF data again.
-
-The experiment edits one or two throwaway photos and checks the result in the Photos app on iPhone and on the web. Its results go in `docs/icloud-sync-experiment.md`. If edits do not sync, the MVP becomes the workflow that edits scans before upload.
-
-The experiment also deletes a throwaway duplicate from the iCloud folder and checks three things:
-
-- whether iCloud deletes the photo, and whether the photo goes to Recently Deleted
-- whether iCloud deletes only that copy, and not the other copy with the same image data
-- whether a deleted copy that the app restores comes back as the same photo or as a new upload
-
-### Near Duplicates
-
-The MVP finds only copies with identical image data. Should a later version also find copies whose image data differs, such as the same photo at a different size, or the same photo saved again with different compression?
 
 ### Decisions for the Implementation Plan
 
