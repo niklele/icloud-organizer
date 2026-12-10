@@ -14,11 +14,12 @@ public sealed class AppSession : IDisposable
     private static readonly TimeSpan WindowTimeout = TimeSpan.FromSeconds(30);
 
     private readonly Application _app;
-    private readonly UIA3Automation _automation = new();
+    private readonly UIA3Automation _automation;
 
-    private AppSession(Application app, Window mainWindow, string dataDir)
+    private AppSession(Application app, UIA3Automation automation, Window mainWindow, string dataDir)
     {
         _app = app;
+        _automation = automation;
         MainWindow = mainWindow;
         DataDir = dataDir;
     }
@@ -31,23 +32,28 @@ public sealed class AppSession : IDisposable
     {
         DesktopGuard.ThrowIfLocked();
 
-        var dataDir = Path.Combine(Path.GetTempPath(), "IcloudOrganizer.UiTests", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(dataDir);
-
-        var args = new List<string> { "--data-dir", dataDir, "--place-search", "fake" };
-        args.AddRange(extraArgs);
         var startInfo = new ProcessStartInfo(AppExePath());
-        foreach (var arg in args)
+        var dataDir = Path.Combine(Path.GetTempPath(), "IcloudOrganizer.UiTests", Guid.NewGuid().ToString("N"));
+        foreach (var arg in new[] { "--data-dir", dataDir, "--place-search", "fake" }.Concat(extraArgs))
         {
             startInfo.ArgumentList.Add(arg);
         }
 
-        var app = Application.Launch(startInfo);
+        Directory.CreateDirectory(dataDir);
         var automation = new UIA3Automation();
-        var window = app.GetMainWindow(automation, WindowTimeout)
-            ?? throw new InvalidOperationException("The app's main window did not appear.");
-        automation.Dispose();
-        return new AppSession(app, window, dataDir);
+        Application? app = null;
+        try
+        {
+            app = Application.Launch(startInfo);
+            var window = app.GetMainWindow(automation, WindowTimeout)
+                ?? throw new InvalidOperationException("The app's main window did not appear.");
+            return new AppSession(app, automation, window, dataDir);
+        }
+        catch
+        {
+            Stop(app, automation, dataDir);
+            throw;
+        }
     }
 
     public AutomationElement Find(string automationId) =>
@@ -67,23 +73,36 @@ public sealed class AppSession : IDisposable
         return path;
     }
 
-    public void Dispose()
-    {
-        _app.Close();
-        if (!_app.HasExited)
-        {
-            _app.Kill();
-        }
+    public void Dispose() => Stop(_app, _automation, DataDir);
 
-        _app.Dispose();
-        _automation.Dispose();
+    /// <summary>Closes the app, or kills it if it does not close, then frees the automation and the data folder.</summary>
+    private static void Stop(Application? app, UIA3Automation automation, string dataDir)
+    {
         try
         {
-            Directory.Delete(DataDir, recursive: true);
+            if (app is not null)
+            {
+                try
+                {
+                    app.Close(killIfCloseFails: true);
+                }
+                finally
+                {
+                    app.Dispose();
+                }
+            }
         }
-        catch (IOException)
+        finally
         {
-            // The app can still hold its log file for a moment after it exits.
+            automation.Dispose();
+            try
+            {
+                Directory.Delete(dataDir, recursive: true);
+            }
+            catch (IOException)
+            {
+                // The app can still hold its log file for a moment after it exits.
+            }
         }
     }
 
