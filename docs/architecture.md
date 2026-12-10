@@ -84,7 +84,7 @@ Dependabot skips major updates of the `Microsoft.Extensions.*` packages, because
 
 A `dotnet-sdk` update raises the version in `global.json`, so the development PC needs that SDK version too. Update it with `winget upgrade Microsoft.DotNet.SDK.10`.
 
-A Dependabot pull request merges when CI passes. A major version update also needs a manual run of the UI tests, because CI may not be able to run them.
+A Dependabot pull request merges when CI passes, because CI runs every test level, the UI tests included.
 
 Dependabot cannot track ExifTool. A weekly GitHub Actions workflow reads `https://exiftool.org/ver.txt` and opens an issue when a newer version exists. To update, run `tools/fetch-exiftool.ps1 -Update`, which rewrites `tools/exiftool.json`, and then run the integration tests.
 
@@ -357,7 +357,7 @@ The `windows` job runs on `windows-latest`, with these steps:
 4. fetch ExifTool, then run the unit, integration, and view model tests
 5. run the UI tests, and upload the screenshots as an artifact
 
-GitHub-hosted Windows runners have a desktop session, so the UI tests should run there. The first CI setup checks this. If the UI tests turn out to be unreliable in CI, step 5 becomes advisory, and a local UI test run on the development PC is required before each merge.
+GitHub-hosted Windows runners have a desktop session, so the UI tests run there, and the workflow uploads their screenshots. If the UI tests turn out to be unreliable in CI, step 5 becomes advisory, and a local UI test run on the development PC is required before each merge.
 
 If the repo ever becomes private, Windows minutes would count against the free monthly allowance. Then the workflow would keep only the `linux` job, and the Windows tests would run locally before each merge.
 
