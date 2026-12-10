@@ -1,0 +1,32 @@
+name: ExifTool update check
+
+# Dependabot cannot track ExifTool, so this workflow opens an issue when a newer release exists.
+on:
+  schedule:
+    - cron: "0 16 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Compare the pinned version with the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pinned="$(python3 -c 'import json; print(json.load(open("tools/exiftool.json"))["version"])')"
+          latest="$(curl -fsSL https://exiftool.org/ver.txt | tr -d '[:space:]')"
+          echo "pinned=$pinned latest=$latest"
+          if [[ "$latest" == "$pinned" ]]; then
+            exit 0
+          fi
+          title="Update ExifTool to $latest"
+          if gh issue list --state open --search "in:title \"$title\"" --json number --jq 'length' | grep -qx 0; then
+            gh issue create --title "$title" --body "ExifTool $latest is out, and tools/exiftool.json pins $pinned. Run \`tools/fetch-exiftool.ps1 -Update\`, then \`scripts/dev.sh test\` and \`scripts/dev.sh test-linux\`."
+          fi

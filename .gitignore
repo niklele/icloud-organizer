@@ -1,9 +1,13 @@
 # .NET build output
+artifacts/
 bin/
 obj/
 *.user
 .vs/
 TestResults/
+
+# Downloaded tools, such as ExifTool
+.tools/
 
 # Local settings and secrets
 *.local.json
@@ -22,3 +26,6 @@ TestResults/
 *.PNG
 *.MOV
 *.MP4
+
+# Synthetic test fixtures are the only committed images.
+!tests/fixtures/**/*.jpg

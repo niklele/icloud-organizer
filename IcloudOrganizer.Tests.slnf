@@ -1,0 +1,12 @@
+{
+  "solution": {
+    "path": "IcloudOrganizer.slnx",
+    "projects": [
+      "src/IcloudOrganizer.Core/IcloudOrganizer.Core.csproj",
+      "src/IcloudOrganizer.ViewModels/IcloudOrganizer.ViewModels.csproj",
+      "tests/IcloudOrganizer.Core.Tests/IcloudOrganizer.Core.Tests.csproj",
+      "tests/IcloudOrganizer.Core.IntegrationTests/IcloudOrganizer.Core.IntegrationTests.csproj",
+      "tests/IcloudOrganizer.ViewModels.Tests/IcloudOrganizer.ViewModels.Tests.csproj"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/IcloudOrganizer.Core/IcloudOrganizer.Core.csproj" />
+    <Project Path="src/IcloudOrganizer.ViewModels/IcloudOrganizer.ViewModels.csproj" />
+    <Project Path="src/IcloudOrganizer.App/IcloudOrganizer.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IcloudOrganizer.Core.Tests/IcloudOrganizer.Core.Tests.csproj" />
+    <Project Path="tests/IcloudOrganizer.Core.IntegrationTests/IcloudOrganizer.Core.IntegrationTests.csproj" />
+    <Project Path="tests/IcloudOrganizer.ViewModels.Tests/IcloudOrganizer.ViewModels.Tests.csproj" />
+    <Project Path="tests/IcloudOrganizer.App.UiTests/IcloudOrganizer.App.UiTests.csproj" />
+  </Folder>
+</Solution>

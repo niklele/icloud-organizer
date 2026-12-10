@@ -1,0 +1,11 @@
+{
+  "version": "13.67",
+  "windows": {
+    "url": "https://sourceforge.net/projects/exiftool/files/exiftool-13.67_64.zip/download",
+    "sha256": "659efe69bd57751854193c1a05d40f09489db82d9b8157ae95754a0c2ff0d182"
+  },
+  "linux": {
+    "url": "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.67.tar.gz/download",
+    "sha256": "ba74e26326d4db376c06a3496db4f53bf28d99e17c8209bcc10c1431d5901437"
+  }
+}

@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <!-- Windows and Linux builds of the same checkout write to separate folders. -->
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsOsName Condition="$([System.OperatingSystem]::IsWindows())">windows</ArtifactsOsName>
+    <ArtifactsOsName Condition="'$(ArtifactsOsName)' == ''">linux</ArtifactsOsName>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts/$(ArtifactsOsName)</ArtifactsPath>
+  </PropertyGroup>
+</Project>
