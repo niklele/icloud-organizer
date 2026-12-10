@@ -2,6 +2,19 @@
 
 This document describes how the app is built: its frameworks, its components and the contracts between them, how it is tested, and how agents work in the repo. [product-spec.md](product-spec.md) describes what the app does. [icloud-sync-experiment.md](icloud-sync-experiment.md) explains why the app edits files before upload and never changes the iCloud Photos folder.
 
+This document describes the design for the MVP. The code implements only part of it so far, and [Implementation Status](#implementation-status) lists that part.
+
+## Implementation Status
+
+The repo has the project structure, the build and test tooling, and CI. The editing features are not built yet. Today the code does the following:
+
+- Core resolves the data folder, parses the command line, and runs ExifTool once to read its version. The long-lived ExifTool process, the metadata model, the library, edits, backups, undo, and place search are not built yet.
+- ViewModels has a main view model with the open folder and the status line.
+- App starts with the Fluent theme, builds the dependency injection container, writes a log file into the data folder, and shows the main window with a status bar.
+- The tests cover those parts: the data folder, the command line, the ExifTool version and cancellation, the main view model, and the app's startup.
+
+The rest of this document describes the full design. Each part becomes true when the feature that it describes is built.
+
 ## Overview
 
 The app is a .NET 10 WPF desktop app. It has three layers:
@@ -159,7 +172,7 @@ The App gives every control that a test uses an `AutomationProperties.Automation
 |---|---|
 | `--folder <path>` | Opens the folder at startup. |
 | `--data-dir <path>` | Uses another data folder for settings, backups, the change log, and logs. UI tests point it at a temporary folder, so they never touch the real data. |
-| `--place-search fake` | Uses a fake place search that returns fixed results with no network access. |
+| `--place-search fake` | Uses a fake place search that returns fixed results with no network access. Core accepts the option, but no place search exists yet, so it has no effect. |
 
 Core's `CommandLineOptions` parses the options. An unknown option, a repeated option, or a missing value stops the app before it creates any folder. The app shows the error and the usage in a dialog, because a WPF app has no console, and it exits with code 2.
 
@@ -312,6 +325,8 @@ A place result has a display name and coordinates. The app writes the coordinate
 
 ### Test Levels
 
+The scope column lists the planned coverage of each project. [Implementation Status](#implementation-status) lists the tests that exist today.
+
 | Project | Scope | Runs where |
 |---|---|---|
 | `Core.Tests` | Unit tests of pure logic: edit merging, time zones and offsets, shutter and aperture conversions, the tag mapping against recorded ExifTool JSON, change log serialization, and the path guard. No ExifTool process and no network. | Windows and Linux |
@@ -349,17 +364,18 @@ The UI tests save screenshots under `artifacts/windows/bin/IcloudOrganizer.App.U
 
 GitHub Actions runs one workflow on each pull request and each push to `main`. Standard GitHub-hosted runners, Windows included, are free and unlimited for public repositories, so CI costs nothing while the repo stays public.
 
-The `linux` job runs on `ubuntu-latest`. It fetches the Perl ExifTool and runs the Core and ViewModels tests, so CI fails if those projects start to depend on Windows.
+The `linux` job runs on `ubuntu-latest`. It fetches the Perl ExifTool, restores in locked mode, and runs the Core and ViewModels tests, so CI fails if those projects start to depend on Windows.
 
 The `windows` job runs on `windows-latest`, with these steps:
 
-1. restore in locked mode
-2. `dotnet format --verify-no-changes`
-3. build
-4. fetch ExifTool, then run the unit, integration, and view model tests
-5. run the UI tests, and upload the screenshots as an artifact
+1. fetch ExifTool, because the App build copies it next to the exe
+2. restore in locked mode
+3. `dotnet format --verify-no-changes`
+4. build
+5. run the unit, integration, and view model tests
+6. run the UI tests, and upload the screenshots as an artifact
 
-GitHub-hosted Windows runners have a desktop session, so the UI tests run there, and the workflow uploads their screenshots. If the UI tests turn out to be unreliable in CI, step 5 becomes advisory, and a local UI test run on the development PC is required before each merge.
+GitHub-hosted Windows runners have a desktop session, so the UI tests run there. If the UI tests turn out to be unreliable in CI, step 6 becomes advisory, and a local UI test run on the development PC is required before each merge.
 
 If the repo ever becomes private, Windows minutes would count against the free monthly allowance. Then the workflow would keep only the `linux` job, and the Windows tests would run locally before each merge.
 
@@ -380,16 +396,16 @@ If the repo ever becomes private, Windows minutes would count against the free m
 - Run `scripts/dev.sh test` before you report a change as done. Also run `scripts/dev.sh test-linux` for any change to Core or the ViewModels, and `scripts/dev.sh uitest` for any change to the App or the ViewModels.
 - When a change affects a contract in this document, update this document in the same change.
 
-### Planned Docs
+### Docs
 
-| Doc | Content |
-|---|---|
-| `docs/product-spec.md` | what the app does, and its scope |
-| `docs/architecture.md` | this document |
-| `docs/icloud-sync-experiment.md` | how iCloud for Windows handles changes to its folder |
-| `docs/decisions/` | one file for each major choice, with its reasons and the alternatives considered |
-| `docs/metadata-tags.md` | the mapping from each model field to EXIF and XMP tags |
-| `docs/testing.md` | how to run each test level, and how to write a UI test |
+| Doc | Content | Status |
+|---|---|---|
+| `docs/product-spec.md` | what the app does, and its scope | exists |
+| `docs/architecture.md` | this document | exists |
+| `docs/icloud-sync-experiment.md` | how iCloud for Windows handles changes to its folder | exists |
+| `docs/decisions/` | one file for each major choice, with its reasons and the alternatives considered | exists |
+| `docs/testing.md` | how to run each test level, and how to write a UI test | exists |
+| `docs/metadata-tags.md` | the mapping from each model field to EXIF and XMP tags | planned, with the metadata code |
 
 ## Open Questions
 
