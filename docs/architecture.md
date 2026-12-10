@@ -59,7 +59,7 @@ WPF's Fluent theme is marked as experimental in .NET 10. The app turns it on in 
 |---|---|
 | xUnit v3 | all test projects |
 | FlaUI (UIA3) | UI tests that drive the real app through UI Automation |
-| Microsoft.NET.Test.Sdk, coverlet | test running and coverage |
+| Microsoft.Testing.Platform | the test runner, which `global.json` selects for `dotnet test` |
 | Pillow, run through `uv run --with pillow` | the script that generates the synthetic test images |
 | Docker, with the official .NET 10 SDK image | the Linux test container |
 
@@ -70,7 +70,7 @@ WPF's Fluent theme is marked as experimental in .NET 10. The app turns it on in 
 - `global.json` pins the .NET SDK version, with `rollForward` set to `latestPatch`.
 - `Directory.Packages.props` holds every NuGet version in one place, through central package management. No project file names a version.
 - Each project commits a `packages.lock.json`. CI restores with `--locked-mode`, so a build fails when a package changes without a lock file update.
-- `tools/exiftool.json` pins one ExifTool version and the SHA-256 hashes of two downloads of it: the Windows zip file, and the Perl distribution for Linux. `tools/fetch-exiftool.ps1` and `tools/fetch-exiftool.sh` download the right one into `.tools/exiftool/`, check the hash, and extract it. The `.tools/` folder is not committed. The App build copies the Windows ExifTool next to the app.
+- `tools/exiftool.json` pins one ExifTool version and the SHA-256 hashes of two downloads of it: the Windows zip file, and the Perl distribution for Linux. `tools/fetch-exiftool.ps1` and `tools/fetch-exiftool.sh` download the right one from SourceForge, which keeps every ExifTool release, into `.tools/exiftool/`. They check the hash and extract it. The `.tools/` folder is not committed. The App build copies the Windows ExifTool next to the app.
 
 ### Updates
 
@@ -79,6 +79,10 @@ Dependabot opens pull requests for three ecosystems, each once a week:
 - `nuget`, with minor and patch updates grouped into one pull request
 - `dotnet-sdk`, for `global.json`
 - `github-actions`, for the workflow actions
+
+Dependabot skips major updates of the `Microsoft.Extensions.*` packages, because their major version follows the .NET release and the app stays on .NET 10, which is a long-term support release.
+
+A `dotnet-sdk` update raises the version in `global.json`, so the development PC needs that SDK version too. Update it with `winget upgrade Microsoft.DotNet.SDK.10`.
 
 A Dependabot pull request merges when CI passes. A major version update also needs a manual run of the UI tests, because CI may not be able to run them.
 
@@ -94,6 +98,7 @@ global.json                       SDK version
 IcloudOrganizer.slnx
 docs/                             spec, architecture, and detail docs
 scripts/dev.sh                    build, test, and run from WSL
+IcloudOrganizer.Tests.slnf        the test projects that run on both Windows and Linux
 tools/                            ExifTool pin and fetch script, fixture generator
 src/
   IcloudOrganizer.Core/           AGENTS.md inside
@@ -331,11 +336,12 @@ scripts/dev.sh test           # unit, integration, and view model tests, on Wind
 scripts/dev.sh test-linux     # the same tests minus the App, on Linux in the container
 scripts/dev.sh uitest         # UI tests on Windows; needs an unlocked desktop
 scripts/dev.sh run [args]     # starts the app in the desktop session
+scripts/dev.sh format         # checks the code style
 ```
 
 Windows and Linux builds write to separate output folders, through the .NET artifacts output layout with one folder per operating system, so the two builds never overwrite each other's files.
 
-The UI tests save screenshots under `tests/IcloudOrganizer.App.UiTests/TestResults/screenshots/`. An agent can open them to check a change visually. When the desktop is locked, the UI tests report that and stop, rather than fail one by one.
+The UI tests save screenshots under `artifacts/windows/bin/IcloudOrganizer.App.UiTests/debug/TestResults/screenshots/`. An agent can open them to check a change visually. On a locked desktop, each UI test fails at once with a message that says to unlock it. [testing.md](testing.md) has the details.
 
 ### Continuous Integration
 
