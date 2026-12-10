@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  linux:
+    # Proves that Core and ViewModels build and pass their tests without Windows.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Fetch ExifTool
+        run: tools/fetch-exiftool.sh
+      - name: Restore
+        run: dotnet restore IcloudOrganizer.Tests.slnf --locked-mode
+      - name: Test
+        run: dotnet test --solution IcloudOrganizer.Tests.slnf --no-restore
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Fetch ExifTool
+        shell: powershell
+        run: tools/fetch-exiftool.ps1
+      - name: Restore
+        run: dotnet restore IcloudOrganizer.slnx --locked-mode
+      - name: Check code style
+        run: dotnet format IcloudOrganizer.slnx --verify-no-changes --no-restore
+      - name: Build
+        run: dotnet build IcloudOrganizer.slnx --no-restore
+      - name: Test
+        run: dotnet test --solution IcloudOrganizer.Tests.slnf --no-build
+      - name: UI tests
+        run: dotnet test --project tests/IcloudOrganizer.App.UiTests --no-build
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ui-test-screenshots
+          path: artifacts/windows/bin/IcloudOrganizer.App.UiTests/debug/TestResults/screenshots/
+          if-no-files-found: ignore
