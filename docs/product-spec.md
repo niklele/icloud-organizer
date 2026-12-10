@@ -86,9 +86,9 @@ The user can also pick any photo in the folder without a filter.
 | Aperture | Yes | Optional, because it is not always recorded |
 | ISO | Yes | The box speed or the rated speed of the film |
 | Location | Yes | Often city-level only |
-| Film stock | Yes | No standard EXIF field exists, so the implementation plan decides where to store it |
-| Roll and frame number | Yes | No standard EXIF field exists |
-| Lab | Yes | No standard EXIF field exists |
+| Film stock | Yes | No standard EXIF field exists. The app stores it in an XMP property and also adds it as a keyword, so Photos can search by it. [decisions/film-details.md](decisions/film-details.md) explains the choice. |
+| Roll and frame number | Yes | Stored the same way as the film stock. The roll number is also added as a keyword. |
+| Lab | Yes | Stored the same way as the film stock |
 | Caption | Yes | |
 | Keywords | Yes | |
 
@@ -101,7 +101,7 @@ The user can also pick any photo in the folder without a filter.
 
 The app writes the actual capture time: `DateTimeOriginal`, `CreateDate`, and their `OffsetTime*` fields, plus the matching XMP tags. It does not write only an adjusted time.
 
-The companion iPhone app already writes metadata in a format that works with iCloud, so this app follows the same format. Then scans that the iPhone app tagged and scans that this app tagged look the same. A sample file has these tags:
+The companion iPhone app, Lightme - Logbook, already writes metadata in a format that works with iCloud, so this app follows the same format. Then scans that the iPhone app tagged and scans that this app tagged look the same. A sample file has these tags:
 
 - EXIF `Make`, `Model`, `LensMake`, `LensModel`, `LensSpecification`
 - EXIF `DateTimeOriginal`, `DateTimeDigitized`, `DateTime`, and `OffsetTime`, `OffsetTimeOriginal`, `OffsetTimeDigitized`
@@ -109,6 +109,10 @@ The companion iPhone app already writes metadata in a format that works with iCl
 - EXIF GPS latitude and longitude
 - XMP `photoshop:DateCreated`, `xmp:CreateDate`, `aux:Lens`, `aux:LensInfo`
 - XMP `Iptc4xmpExt:DigitalSourceType` set to `negativeFilm`
+
+The sample has no film stock, roll, or lab, because Lightme - Logbook does not write them. It also has tags in the `aura` namespace from the lab's scanner software, and the app keeps those unchanged.
+
+The app writes the film details to the AnalogExif XMP namespace, and the caption and keywords to both XMP and IPTC. [decisions/film-details.md](decisions/film-details.md) has the details.
 
 ## Data Safety
 
@@ -143,11 +147,11 @@ The app uses .NET 10. The core library targets plain `net10.0`, so its tests run
 - The repo holds no personal data. That means no real photos, no locations, no hard-coded user paths, and no keys or secrets. Paths such as the photo folder come from settings, and the docs use placeholders.
 - The place search uses a service that needs no secret key in the repo, or it reads the key from local settings.
 
-## Open Questions
+## Decisions
 
-### Decisions for the Implementation Plan
+The architecture doc and the decision records hold the choices that this spec left open:
 
-- The GUI framework. .NET 10 is decided, but the GUI framework is not. WinForms, WPF, and WinUI 3 run only on Windows, and Avalonia also runs on Linux and macOS. The framework has to display HEIC files.
-- The tool for writing metadata. ExifTool is the standard choice and handles HEIC.
-- Where to store the film stock, the roll and frame number, and the lab.
-- Which place search service to use.
+- The GUI framework is WPF on .NET 10. [decisions/gui-framework.md](decisions/gui-framework.md) explains the choice. HEIC display comes after the MVP, and [architecture.md](architecture.md#heic-display) lists the options for it.
+- ExifTool reads and writes the metadata. [architecture.md](architecture.md#runtime) gives the reasons.
+- The film details go into the AnalogExif XMP properties, and the film stock and the roll also become keywords. [decisions/film-details.md](decisions/film-details.md) explains the choice.
+- The place search uses Photon, with Google as the fallback. [decisions/place-search.md](decisions/place-search.md) explains the choice.

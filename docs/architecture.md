@@ -201,6 +201,14 @@ public sealed record PhotoFile(string Path, long Length, string Sha256, string I
 
 `ImageDataHash` is ExifTool's hash of the image data alone. It does not change when metadata changes, so Core uses it to prove that a write left the image untouched.
 
+### Film Details
+
+`FilmDetails` holds the film stock, the roll number, the frame number, and the lab. Core writes them to the AnalogExif XMP properties `Film`, `RollId`, `ExposureNumber`, and `Lab`. [decisions/film-details.md](decisions/film-details.md) explains the choice.
+
+Core also adds two keywords that it builds from the film details: the film stock, such as `Kodak Portra 400`, and the roll, such as `Roll 12`. Photos can search by them, and they stay in the file after an edit in Photos, which drops the AnalogExif properties. `PhotoMetadata.Keywords` holds only the user's own keywords, so a read leaves out the keywords that match the film details. When the film stock or the roll changes, Core removes the keyword that it built from the old value and adds the new one, so the user's keywords stay unchanged.
+
+When a file has no `ExposureNumber`, Core reads the frame number from `aura:FrameNumber`, which the lab's Aura scanner software writes. Core never changes the scanner's `aura` tags.
+
 ### Edits
 
 An edit says what to do with each field, so one edit can apply to many photos with different values.
@@ -262,7 +270,9 @@ Core starts ExifTool once, with `-stay_open True -@ -`, and sends one command at
 
 - Reads use `-json -n -G1 -struct`. They produce machine-readable values, such as `0.002` for a shutter speed of 1/500, with each tag in its group, such as `ExifIFD:DateTimeOriginal`.
 - Writes pass only the tags that change. They also pass `-overwrite_original`, because ExifTool writes to a temporary file and replaces the original only when the write succeeds. Backups come from Core, not from ExifTool's `_original` files.
-- `docs/metadata-tags.md` lists each model field and the EXIF and XMP tags that it maps to. The tags follow the companion iPhone app's format, as the spec requires. The mapping code and that doc change together.
+- ExifTool can write the AnalogExif properties only with a config file that defines the namespace. The file ships with Core, and Core passes it with `-config` when it starts ExifTool, because ExifTool reads `-config` only as the first argument.
+- Core writes the caption and the keywords to both XMP (`dc:description`, `dc:subject`) and IPTC (`Caption-Abstract`, `Keywords`). Photos reads either one, and other photo tools differ in which one they read.
+- `docs/metadata-tags.md` lists each model field and the EXIF and XMP tags that it maps to. The tags follow the format of the Lightme - Logbook iPhone app, as the spec requires. The mapping code and that doc change together.
 
 A test fake for the ExifTool process does not exist. Tests that need ExifTool run the real one, in the integration test project.
 
@@ -408,15 +418,6 @@ If the repo ever becomes private, Windows minutes would count against the free m
 | `docs/metadata-tags.md` | the mapping from each model field to EXIF and XMP tags | planned, with the metadata code |
 
 ## Open Questions
-
-### Film Details
-
-EXIF has no standard tags for the film stock, the roll and frame number, or the lab. There are two options:
-
-- The AnalogExif XMP namespace. Other tools for film photos already read it. ExifTool needs a small configuration file in the repo to write it.
-- The XMP description and keywords. The Photos app shows these, but they mix film details with the user's own caption and keywords.
-
-The choice is still open. `docs/metadata-tags.md` will record it, before the code that writes film details.
 
 ### HEIC Display
 
