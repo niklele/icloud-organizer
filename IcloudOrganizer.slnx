@@ -7,5 +7,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/IcloudOrganizer.Core.Tests/IcloudOrganizer.Core.Tests.csproj" />
     <Project Path="tests/IcloudOrganizer.ViewModels.Tests/IcloudOrganizer.ViewModels.Tests.csproj" />
+    <Project Path="tests/IcloudOrganizer.App.UiTests/IcloudOrganizer.App.UiTests.csproj" />
   </Folder>
 </Solution>
