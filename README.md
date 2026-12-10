@@ -8,12 +8,24 @@ Every change is backed up first, and any batch of changes can be undone.
 
 ## Status
 
-Early planning. There is no code yet. [docs/product-spec.md](docs/product-spec.md) describes the scope and the requirements.
+In development. The project structure, tests, and CI are in place, and the editing features are not built yet. [docs/product-spec.md](docs/product-spec.md) describes the scope, and [docs/architecture.md](docs/architecture.md) describes the design.
 
 ## Requirements
 
 - Windows 10 or later
-- iCloud for Windows, with iCloud Photos turned on
+- iCloud for Windows, with iCloud Photos turned on, to upload the fixed files
+
+## Building
+
+The app is a .NET 10 WPF app. With the [.NET 10 SDK](https://dotnet.microsoft.com/download) on Windows, run these from WSL:
+
+```bash
+scripts/dev.sh build     # build, after it downloads the pinned ExifTool
+scripts/dev.sh test      # run the tests
+scripts/dev.sh run       # start the app
+```
+
+[docs/testing.md](docs/testing.md) covers every test level.
 
 ## Contributing
 
