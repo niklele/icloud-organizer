@@ -18,4 +18,14 @@
     <ProjectReference Include="../IcloudOrganizer.Core/IcloudOrganizer.Core.csproj" />
     <ProjectReference Include="../IcloudOrganizer.ViewModels/IcloudOrganizer.ViewModels.csproj" />
   </ItemGroup>
+  <!-- Ships the pinned ExifTool next to the app. tools/fetch-exiftool.ps1 downloads it. -->
+  <PropertyGroup>
+    <ExifToolDir>$(MSBuildThisFileDirectory)../../.tools/exiftool/windows/</ExifToolDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(ExifToolDir)**/*" Exclude="$(ExifToolDir)VERSION" LinkBase="." CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <Target Name="RequireExifTool" BeforeTargets="Build" Condition="!Exists('$(ExifToolDir)exiftool.exe')">
+    <Error Text="ExifTool is missing from .tools/exiftool/windows. Run tools/fetch-exiftool.ps1, or scripts/dev.sh build, which runs it." />
+  </Target>
 </Project>
