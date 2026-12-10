@@ -7,5 +7,6 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="IcloudOrganizer.Core.Tests" />
+    <InternalsVisibleTo Include="IcloudOrganizer.Core.IntegrationTests" />
   </ItemGroup>
 </Project>
