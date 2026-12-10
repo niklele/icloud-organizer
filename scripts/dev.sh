@@ -55,14 +55,10 @@ case "${1:-}" in
         shift
         fetch_windows_exiftool
         dotnet_exe build src/IcloudOrganizer.App
-        exe='artifacts\windows\bin\IcloudOrganizer.App\debug\IcloudOrganizer.exe'
-        if [[ $# -gt 0 ]]; then
-            # Start-Process joins its arguments with spaces, so each one is quoted.
-            args="$(printf "'\"%s\"'," "$@")"
-            powershell.exe -NoProfile -Command "Start-Process '$exe' -ArgumentList ${args%,}"
-        else
-            powershell.exe -NoProfile -Command "Start-Process '$exe'"
-        fi
+        # WSL interop quotes each argument for Windows, so paths with spaces, quotes,
+        # or a trailing backslash reach the app unchanged.
+        setsid artifacts/windows/bin/IcloudOrganizer.App/debug/IcloudOrganizer.exe "$@" \
+            </dev/null >/dev/null 2>&1 &
         ;;
     format)
         dotnet_exe format IcloudOrganizer.slnx --verify-no-changes
