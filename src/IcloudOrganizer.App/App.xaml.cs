@@ -12,13 +12,28 @@ namespace IcloudOrganizer.App;
 
 public partial class App : Application
 {
+    /// <summary>The exit code when the command line options are invalid.</summary>
+    public const int InvalidArgumentsExitCode = 2;
+
     private ServiceProvider? _services;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
-        var options = CommandLineOptions.Parse(e.Args);
+        CommandLineOptions options;
+        try
+        {
+            options = CommandLineOptions.Parse(e.Args);
+        }
+        catch (CommandLineException ex)
+        {
+            // A WinExe has no console, so a dialog reports the error before anything is created.
+            MessageBox.Show($"{ex.Message}\n\n{CommandLineOptions.Usage}", "iCloud Organizer", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(InvalidArgumentsExitCode);
+            return;
+        }
+
         var dataFolder = DataFolder.Resolve(options.DataDir);
         Directory.CreateDirectory(dataFolder);
 

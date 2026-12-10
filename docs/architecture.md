@@ -161,6 +161,8 @@ The App gives every control that a test uses an `AutomationProperties.Automation
 | `--data-dir <path>` | Uses another data folder for settings, backups, the change log, and logs. UI tests point it at a temporary folder, so they never touch the real data. |
 | `--place-search fake` | Uses a fake place search that returns fixed results with no network access. |
 
+Core's `CommandLineOptions` parses the options. An unknown option, a repeated option, or a missing value stops the app before it creates any folder. The app shows the error and the usage in a dialog, because a WPF app has no console, and it exits with code 2.
+
 ## Contracts
 
 ### Metadata Model

@@ -106,7 +106,7 @@ public sealed class AppSession : IDisposable
         }
     }
 
-    private static string AppExePath()
+    internal static string AppExePath()
     {
         var path = typeof(AppSession).Assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()
