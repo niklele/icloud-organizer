@@ -328,7 +328,7 @@ Test data never uses real locations of the owner. It uses well-known public plac
 Agents work from WSL2, and the repo lives on the Windows drive. `scripts/dev.sh` runs the tests in two ways:
 
 - On Windows, through the Windows .NET SDK's `dotnet.exe`. This runs every test level, including the UI tests. It uses relative paths, because WSL interop does not translate path arguments.
-- On Linux, in a Docker container built from `tools/linux-test.Dockerfile`. The image is the official .NET 10 SDK image plus Perl, which runs the Perl distribution of ExifTool. This runs the Core and ViewModels tests with no Windows involved, and it proves that those projects stay free of Windows APIs. Nothing is installed in WSL itself.
+- On Linux, in a Docker container built from `tools/linux-test.Dockerfile`. The image is the official .NET SDK image for the version that `global.json` pins, plus Perl, which runs the Perl distribution of ExifTool. This runs the Core and ViewModels tests with no Windows involved, and it proves that those projects stay free of Windows APIs. Nothing is installed in WSL itself.
 
 ```bash
 scripts/dev.sh build          # dotnet build, on Windows

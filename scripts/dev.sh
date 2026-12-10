@@ -39,11 +39,14 @@ case "${1:-}" in
         ;;
     test-linux)
         tools/fetch-exiftool.sh
-        docker build -q -t "$linux_image" -f tools/linux-test.Dockerfile tools >/dev/null
+        sdk_version="$(python3 -c 'import json; print(json.load(open("global.json"))["sdk"]["version"])')"
+        docker build -q -t "$linux_image:$sdk_version" \
+            --build-arg "DOTNET_SDK_VERSION=$sdk_version" \
+            -f tools/linux-test.Dockerfile tools >/dev/null
         docker run --rm \
             -v "$repo:/repo" \
             -v icloud-organizer-nuget:/root/.nuget/packages \
-            "$linux_image" \
+            "$linux_image:$sdk_version" \
             dotnet test --solution IcloudOrganizer.Tests.slnf
         ;;
     uitest)

@@ -13,7 +13,7 @@ The tests need the Windows .NET SDK that `global.json` pins, and Docker for the 
 | Command | Runs | Where |
 |---|---|---|
 | `scripts/dev.sh test` | `Core.Tests`, `Core.IntegrationTests`, `ViewModels.Tests` | Windows, through `dotnet.exe` |
-| `scripts/dev.sh test-linux` | the same three projects | Linux, in the `icloud-organizer-linux-test` container |
+| `scripts/dev.sh test-linux` | the same three projects | Linux, in the `icloud-organizer-linux-test` container, tagged with the SDK version from `global.json` |
 | `scripts/dev.sh uitest` | `App.UiTests` | Windows, on an unlocked desktop |
 | `scripts/dev.sh format` | the code style check | Windows |
 
